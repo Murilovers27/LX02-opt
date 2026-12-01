@@ -9,13 +9,10 @@ Regras:
 """
 from __future__ import annotations
 
-import pandas as pd
-
 from lx02coleta.config import MAX_SEARCH_ROWS
-from lx02coleta.models.entities import SearchCriteria, SearchResult
+from lx02coleta.models.entities import SearchCriteria, SearchResult, StockPosition
 from lx02coleta.services.lx02_service import LX02Service
 from lx02coleta.services.normalize import norm_key
-from lx02coleta.services.route_service import route_sort_key
 
 
 class SearchService:
@@ -23,26 +20,21 @@ class SearchService:
         self.lx02 = lx02
 
     def search(self, criteria_list: list[SearchCriteria]) -> list[SearchResult]:
-        df = self.lx02.df
-        if df is None:
+        if not self.lx02.loaded:
             raise RuntimeError("Carregue uma planilha LX02 antes de buscar.")
         results = []
         # o índice é a linha da grade (1..20), mesmo se houver linhas vazias no meio
         for i, crit in enumerate(criteria_list[:MAX_SEARCH_ROWS], start=1):
             if crit.is_empty():
                 continue
-            subset = df[self._mask(df, crit)]
-            positions = sorted(LX02Service.to_positions(subset), key=route_sort_key)
+            candidates = self.lx02.by_material.get(norm_key(crit.material), [])
+            positions = [p for p in candidates if self._match(p, crit)]  # já ordenadas pela rota
             results.append(SearchResult(index=i, criteria=crit, positions=positions))
         return results
 
-    @staticmethod
-    def _mask(df: pd.DataFrame, c: SearchCriteria) -> pd.Series:
-        mask = df["material_key"] == norm_key(c.material)
-        for field, value in (("centro", c.centro), ("deposito", c.deposito),
-                             ("num_especial", c.num_especial)):
-            if value.strip():
-                mask &= df[f"{field}_key"] == norm_key(value)
-        if c.classe and c.classe != "Todas":
-            mask &= df["classe"] == c.classe
-        return mask
+    def _match(self, p: StockPosition, c: SearchCriteria) -> bool:
+        centro, deposito, num = self.lx02.keys_of(p.row_id)
+        for key, value in ((centro, c.centro), (deposito, c.deposito), (num, c.num_especial)):
+            if value.strip() and key != norm_key(value):
+                return False
+        return not (c.classe and c.classe != "Todas" and p.classe != c.classe)

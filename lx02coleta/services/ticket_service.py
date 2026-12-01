@@ -1,9 +1,8 @@
 """Regras do ticket de coleta: adicionar, ajustar quantidade, remover, ordenar rota."""
 from __future__ import annotations
 
-from datetime import datetime
-
 from lx02coleta.models.entities import StockPosition, Ticket, TicketHeader, TicketItem
+from lx02coleta.services.protocol_service import ProtocolService
 from lx02coleta.services.route_service import route_sort_key
 
 
@@ -12,12 +11,23 @@ class TicketError(Exception):
 
 
 class TicketService:
-    def __init__(self) -> None:
+    def __init__(self, protocols: ProtocolService | None = None) -> None:
+        self.protocols = protocols or ProtocolService()
         self.ticket = self._new()
 
     @staticmethod
     def _new() -> Ticket:
-        return Ticket(numero=datetime.now().strftime("TK%Y%m%d-%H%M%S"))
+        return Ticket(numero="")  # o protocolo só é emitido ao gerar o PDF
+
+    def display_number(self) -> str:
+        """Protocolo do ticket, ou o próximo da sequência se ainda não foi emitido."""
+        return self.ticket.numero or self.protocols.peek()
+
+    def assign_protocol(self) -> str:
+        """Emite o protocolo (uma única vez por ticket) e devolve o número."""
+        if not self.ticket.numero:
+            self.ticket.numero = self.protocols.next()
+        return self.ticket.numero
 
     def reset(self) -> Ticket:
         self.ticket = self._new()

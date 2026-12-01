@@ -21,6 +21,10 @@ class LX02Service:
     def __init__(self) -> None:
         self.df: pd.DataFrame | None = None
         self.source: Path | None = None
+        self.positions: list[StockPosition] = []
+        # material_key -> posições já convertidas e ordenadas pela rota
+        self.by_material: dict[str, list[StockPosition]] = {}
+        self._keys: dict[int, tuple[str, str, str]] = {}
 
     # ---------- carga ----------
     def load(self, path: str | Path) -> pd.DataFrame:
@@ -28,7 +32,27 @@ class LX02Service:
         raw = self._read(path)
         self.df = self._normalize(raw)
         self.source = path
+        self._build_index(self.df)
         return self.df
+
+    def _build_index(self, df: pd.DataFrame) -> None:
+        """Converte a base uma única vez e indexa por material: a busca vira consulta a dicionário."""
+        from lx02coleta.services.route_service import route_sort_key
+
+        self.positions = self.to_positions(df)
+        self._keys = dict(zip(df["row_id"].tolist(),
+                              zip(df["centro_key"].tolist(), df["deposito_key"].tolist(),
+                                  df["num_especial_key"].tolist())))
+        index: dict[str, list[StockPosition]] = {}
+        for pos, key in zip(self.positions, df["material_key"].tolist()):
+            index.setdefault(key, []).append(pos)
+        for lst in index.values():
+            lst.sort(key=route_sort_key)
+        self.by_material = index
+
+    def keys_of(self, row_id: int) -> tuple[str, str, str]:
+        """(centro, depósito, nº especial) normalizados da posição."""
+        return self._keys[row_id]
 
     @property
     def loaded(self) -> bool:
@@ -126,5 +150,10 @@ def _to_date(value) -> date | None:
         return None
     if text.replace(".", "", 1).isdigit():  # serial do Excel
         return (datetime(1899, 12, 30) + timedelta(days=float(text))).date()
+    for f in ("%d/%m/%Y", "%d.%m.%Y", "%Y-%m-%d", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(text, f).date()
+        except ValueError:
+            pass
     parsed = pd.to_datetime(text, dayfirst=True, errors="coerce")
     return None if pd.isna(parsed) else parsed.date()

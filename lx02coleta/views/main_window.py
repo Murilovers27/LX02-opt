@@ -8,13 +8,13 @@ from lx02coleta.config import THEME as T
 from lx02coleta.views import theme
 from lx02coleta.views.load_tab import LoadTab
 from lx02coleta.views.search_tab import SearchTab
-from lx02coleta.views.theme import font, label, muted
+from lx02coleta.views.theme import font, icon_image, label, muted, num, short
 from lx02coleta.views.ticket_tab import TicketTab
 
 PAGES = {
-    "base": ("1", "Base LX02", "Carregar base", "Selecione a exportação LX02 mais recente do SAP"),
-    "busca": ("2", "Busca de itens", "Buscar itens", "Informe até 20 linhas e escolha as posições de coleta"),
-    "ticket": ("3", "Ticket", "Ticket de coleta", "Confira a rota, ajuste quantidades e gere o PDF"),
+    "base": ("upload", "Base LX02", "Carregar base", "Selecione a exportação LX02 mais recente do SAP"),
+    "busca": ("search", "Busca de itens", "Buscar itens", "Informe até 20 linhas e escolha as posições de coleta"),
+    "ticket": ("receipt", "Ticket", "Ticket de coleta", "Confira a rota, ajuste quantidades e gere o PDF"),
 }
 
 
@@ -59,6 +59,7 @@ class MainWindow(ctk.CTk):
         self.status = muted(content, "Carregue a planilha LX02 para começar.", 11, anchor="w")
         self.status.grid(row=2, column=0, sticky="ew", pady=(8, 0))
 
+        self.current = None
         controller.bind_view(self)
         controller.new_ticket()
         self.show_page("base")
@@ -76,16 +77,17 @@ class MainWindow(ctk.CTk):
         label(brand, "Coleta & Transferência", 13, color="#C9D6E8").pack(anchor="w")
 
         self.nav = {}
-        for key, (num, name, *_rest) in PAGES.items():
-            b = ctk.CTkButton(side, text=f"  {num}    {name}", anchor="w", height=46, corner_radius=10,
+        for key, (ico, name, *_rest) in PAGES.items():
+            b = ctk.CTkButton(side, text=f"   {name}", anchor="w", height=46, corner_radius=10,
                               fg_color="transparent", hover_color=T["blue_dark"], text_color="#FFFFFF",
+                              image=icon_image(ico, 18, "#FFFFFF"), compound="left",
                               font=font(14, "bold"), command=lambda k=key: self.show_page(k))
             b.pack(fill="x", padx=14, pady=3)
             self.nav[key] = b
 
         bottom = ctk.CTkFrame(side, fg_color="transparent")
         bottom.pack(side="bottom", fill="x", padx=24, pady=20)
-        self.base_info = label(bottom, "Nenhuma base carregada", 11, color="#C9D6E8", wraplength=190, justify="left")
+        self.base_info = label(bottom, "Nenhuma base carregada", 11, color="#C9D6E8", justify="left", anchor="w")
         self.base_info.pack(anchor="w")
         label(bottom, f"v{APP_VERSION}", 10, color="#8FA6C6").pack(anchor="w", pady=(8, 0))
 
@@ -93,11 +95,16 @@ class MainWindow(ctk.CTk):
         if key == "busca" and not self.controller.lx02.loaded:
             self.error("Carregue uma planilha LX02 primeiro.")
             return
+        if key == self.current:
+            return
         for k, b in self.nav.items():
             active = k == key
-            b.configure(fg_color="#FFFFFF" if active else "transparent",
-                        text_color=T["blue"] if active else "#FFFFFF",
-                        hover_color=T["blue_soft"] if active else T["blue_dark"])
+            color = T["blue"] if active else "#FFFFFF"
+            b.configure(fg_color="#FFFFFF" if active else "transparent", text_color=color,
+                        hover_color=T["blue_soft"] if active else T["blue_dark"],
+                        image=icon_image(PAGES[k][0], 18, color))
+        self.current = key
+        # Troca direta, sem animação: a página já está montada, então não há piscada.
         _, _, title, sub = PAGES[key]
         self.page_title.configure(text=title)
         self.page_sub.configure(text=sub)
@@ -116,7 +123,7 @@ class MainWindow(ctk.CTk):
 
     def show_base_summary(self, summary: dict):
         self.load_tab.show_summary(summary)
-        self.base_info.configure(text=f"● Base carregada\n{summary['arquivo']}\n{summary['linhas']} posições")
+        self.base_info.configure(text=f"● Base carregada\n{short(summary['arquivo'], 30)}\n{num(summary['linhas'])} posições")
         self.status.configure(text=f"Base carregada: {summary['arquivo']} ({summary['linhas']} linhas).")
 
     def show_search_results(self, results):
@@ -125,4 +132,4 @@ class MainWindow(ctk.CTk):
     def show_ticket(self, numero, items):
         self.ticket_tab.show_ticket(numero, items)
         self.search_tab.set_ticket_ids(i.position.row_id for i in items)
-        self.nav["ticket"].configure(text=f"  3    Ticket" + (f"   ({len(items)})" if items else ""))
+        self.nav["ticket"].configure(text="   Ticket" + (f"   ({len(items)})" if items else ""))

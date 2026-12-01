@@ -9,6 +9,7 @@ from lx02coleta.models.entities import SearchCriteria, TicketHeader
 from lx02coleta.services.lx02_service import LX02Service
 from lx02coleta.services.normalize import norm_key
 from lx02coleta.services.pdf_service import PdfService
+from lx02coleta.services.protocol_service import ProtocolService
 from lx02coleta.services.search_service import SearchService
 from lx02coleta.services.ticket_service import TicketError, TicketService
 
@@ -81,6 +82,13 @@ class ServicesTest(unittest.TestCase):
         t.validate_for_export()
         out = PdfService().export(t.ticket, t.route_items(), Path(self.tmp.name) / "t.pdf")
         self.assertGreater(out.stat().st_size, 1000)
+
+    def test_protocol_sequence_starts_at_0001(self):
+        ps = ProtocolService(Path(self.tmp.name) / "protocolo.json")
+        self.assertEqual(ps.peek(), "0001")
+        self.assertEqual(ps.next(), "0001")
+        self.assertEqual(ps.next(), "0002")
+        self.assertEqual(ProtocolService(ps.path).peek(), "0003")  # persiste entre execuções
 
 
 if __name__ == "__main__":

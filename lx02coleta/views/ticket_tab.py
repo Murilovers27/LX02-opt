@@ -6,7 +6,11 @@ import customtkinter as ctk
 
 from lx02coleta.config import THEME as T
 from lx02coleta.models.entities import TicketHeader
-from lx02coleta.views.theme import badge, button, card, class_pill, clear, entry, fmt, label, muted
+from lx02coleta.views.theme import (ICONS, Buffered, badge, button, card, class_pill, entry, fmt,
+                                    icon_font, label, muted, short)
+
+# Largura mínima das colunas do card: todas as linhas da rota ficam alinhadas.
+CARD_COLS = {1: 120, 2: 380, 3: 200, 4: 150, 5: 150}
 
 
 class TicketTab(ctk.CTkFrame):
@@ -21,8 +25,8 @@ class TicketTab(ctk.CTkFrame):
         label(top, "Dados do ticket", 16, "bold").pack(side="left")
         self.number = badge(top, "", bg=T["blue_soft"], fg=T["blue"], size=11)
         self.number.pack(side="left", padx=12)
-        button(top, "Gerar PDF", self._export, width=150, height=40).pack(side="right")
-        button(top, "Novo ticket", self._new, kind="ghost", width=120, height=40).pack(side="right", padx=8)
+        button(top, "Gerar PDF", self._export, icon="pdf", width=160, height=40).pack(side="right")
+        button(top, "Novo ticket", self._new, kind="ghost", icon="new", width=140, height=40).pack(side="right", padx=8)
 
         fields = ctk.CTkFrame(head, fg_color="transparent")
         fields.pack(fill="x", padx=18, pady=(0, 16))
@@ -39,6 +43,8 @@ class TicketTab(ctk.CTkFrame):
 
         self.list = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.list.pack(fill="both", expand=True)
+        self.buf = Buffered(self.list, self.list)
+        self._render_job = None
 
     @staticmethod
     def _field(master, col, title, placeholder, width):
@@ -48,25 +54,41 @@ class TicketTab(ctk.CTkFrame):
         return e
 
     def show_ticket(self, numero, items):
-        self.number.configure(text=f"  Nº {numero}  ")
+        self.number.configure(text=f"  PROTOCOLO Nº {numero}  ")
         self.count.configure(text=f"{len(items)} posição(ões) · ordenadas pelo caminho mais curto no depósito"
                              if items else "")
-        clear(self.list)
+        if self._render_job is not None:
+            self.after_cancel(self._render_job)
+            self._render_job = None
+        # Monta a rota nova escondida e troca de uma vez, mantendo a rolagem (sem piscar).
+        target = self.buf.begin()
         if not items:
-            box = card(self.list)
+            box = card(target)
             box.pack(fill="x", pady=40, padx=40)
-            label(box, "🧾", 30).pack(pady=(24, 4))
+            ctk.CTkLabel(box, text=ICONS["receipt"], font=icon_font(30), text_color=T["blue"]).pack(pady=(26, 8))
             muted(box, "Nenhum item no ticket ainda.\nSelecione posições na Busca e clique em Adicionar ao ticket.",
                   12, justify="center").pack(pady=(0, 24))
+            self.buf.commit()
             return
-        for seq, it in enumerate(items, start=1):
-            self._item_card(seq, it)
+        self._render_chunk(target, list(enumerate(items, start=1)))
 
-    def _item_card(self, seq, it):
+    def _render_chunk(self, target, pending, per_tick=8):
+        for seq, it in pending[:per_tick]:
+            self._item_card(target, seq, it)
+        rest = pending[per_tick:]
+        if rest:
+            self._render_job = self.after(1, self._render_chunk, target, rest)
+        else:
+            self._render_job = None
+            self.buf.commit(keep_scroll=True)
+
+    def _item_card(self, target, seq, it):
         p = it.position
-        c = card(self.list)
+        c = card(target)
         c.pack(fill="x", pady=4, padx=(0, 6))
         c.grid_columnconfigure(3, weight=1)
+        for col, width in CARD_COLS.items():
+            c.grid_columnconfigure(col, minsize=width)
 
         ctk.CTkLabel(c, text=str(seq), width=36, height=36, corner_radius=18, fg_color=T["primary"],
                      text_color="#FFFFFF", font=ctk.CTkFont(size=14, weight="bold")).grid(row=0, column=0, rowspan=2, padx=(14, 10), pady=12)
@@ -81,17 +103,17 @@ class TicketTab(ctk.CTkFrame):
         label(line, p.material, 14, "bold").pack(side="left")
         if it.linha:
             badge(line, f"LINHA {it.linha}", bg=T["blue_soft"], fg=T["blue"], size=9).pack(side="left", padx=8)
-        muted(mat, p.descricao, 11).pack(anchor="w")
+        muted(mat, short(p.descricao, 48), 11).pack(anchor="w")
 
         cls = ctk.CTkFrame(c, fg_color="transparent")
         cls.grid(row=0, column=3, rowspan=2, sticky="w", padx=8)
         class_pill(cls, p.classe).pack(anchor="w")
         muted(cls, (p.num_especial or "—") + (f" · Lote {p.lote}" if p.lote else ""), 10).pack(anchor="w", pady=(2, 0))
 
-        muted(c, f"Tp {p.tipo_deposito} · {p.centro}/{p.deposito}", 10).grid(row=0, column=4, rowspan=2, padx=10)
+        muted(c, f"Tp {p.tipo_deposito} · {p.centro}/{p.deposito}", 10).grid(row=0, column=4, rowspan=2, sticky="w", padx=10)
 
         qty = ctk.CTkFrame(c, fg_color="transparent")
-        qty.grid(row=0, column=5, rowspan=2, padx=10)
+        qty.grid(row=0, column=5, rowspan=2, sticky="w", padx=10, pady=8)
         muted(qty, "COLETAR", 9).pack(anchor="w")
         line2 = ctk.CTkFrame(qty, fg_color="transparent")
         line2.pack()
@@ -103,8 +125,8 @@ class TicketTab(ctk.CTkFrame):
         e.bind("<Return>", commit)
         e.bind("<FocusOut>", commit)
 
-        button(c, "✕", lambda rid=p.row_id: self.controller.remove_items([rid]), kind="danger_ghost",
-               width=36, height=36, font=ctk.CTkFont(size=16, weight="bold")).grid(row=0, column=6, rowspan=2, padx=(4, 12))
+        button(c, "", lambda rid=p.row_id: self.controller.remove_items([rid]), kind="danger_ghost", icon="close",
+               width=36, height=36).grid(row=0, column=6, rowspan=2, padx=(4, 12))
 
     def _commit(self, row_id, current, widget):
         text = widget.get().strip().replace(",", ".")

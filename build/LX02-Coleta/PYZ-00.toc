@@ -107,6 +107,14 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageColor.py',
    'PYMODULE'),
+  ('PIL.ImageDraw',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageDraw.py',
+   'PYMODULE'),
+  ('PIL.ImageDraw2',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageDraw2.py',
+   'PYMODULE'),
   ('PIL.ImageFile',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageFile.py',
@@ -114,6 +122,10 @@
   ('PIL.ImageFilter',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageFilter.py',
+   'PYMODULE'),
+  ('PIL.ImageFont',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageFont.py',
    'PYMODULE'),
   ('PIL.ImageMode',
    'C:\\Users\\muril\\Documents\\LX02 - '
@@ -127,6 +139,10 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImagePalette.py',
    'PYMODULE'),
+  ('PIL.ImagePath',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImagePath.py',
+   'PYMODULE'),
   ('PIL.ImageQt',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageQt.py',
@@ -138,6 +154,10 @@
   ('PIL.ImageShow',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageShow.py',
+   'PYMODULE'),
+  ('PIL.ImageText',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageText.py',
    'PYMODULE'),
   ('PIL.ImageTk',
    'C:\\Users\\muril\\Documents\\LX02 - '
@@ -970,6 +990,10 @@
   ('lx02coleta.services.pdf_service',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\lx02coleta\\services\\pdf_service.py',
+   'PYMODULE'),
+  ('lx02coleta.services.protocol_service',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\lx02coleta\\services\\protocol_service.py',
    'PYMODULE'),
   ('lx02coleta.services.route_service',
    'C:\\Users\\muril\\Documents\\LX02 - '

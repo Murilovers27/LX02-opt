@@ -6,8 +6,13 @@ import customtkinter as ctk
 from lx02coleta.config import CLASS_FILTER_OPTIONS, MAX_SEARCH_ROWS
 from lx02coleta.config import THEME as T
 from lx02coleta.models.entities import SearchCriteria
-from lx02coleta.views.theme import (badge, button, card, class_pill, clear, entry, fmt, font, label,
-                                    muted)
+from lx02coleta.views.theme import (ICONS, Buffered, badge, button, card, class_pill, entry, fmt, font,
+                                    icon_font, label, muted, short)
+
+CARDS_PER_TICK = 3  # cards montados por ciclo (fora da tela): a janela não congela em PCs mais fracos
+
+# Largura mínima das colunas da linha de posição: alinha todas as linhas entre os cards.
+ROW_COLS = {1: 120, 2: 90, 3: 120, 4: 220, 6: 120, 7: 90}
 
 FIELDS = (("Material", 118), ("Centro", 62), ("Depósito", 66), ("Nº especial", 150))
 
@@ -20,6 +25,8 @@ class SearchTab(ctk.CTkFrame):
         self.results = []
         self.vars: dict[int, tk.BooleanVar] = {}
         self.in_ticket: set[int] = set()
+        self.row_refs: dict[int, tuple] = {}  # row_id -> (frame, checkbox)
+        self._render_job = None
 
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -36,8 +43,9 @@ class SearchTab(ctk.CTkFrame):
 
         tools = ctk.CTkFrame(c, fg_color="transparent")
         tools.pack(fill="x", padx=16, pady=(4, 8))
-        button(tools, "Colar do Excel", lambda: self._paste(None, 0, 0), kind="ghost", width=120, height=30).pack(side="left")
-        button(tools, "Limpar", self.clear_inputs, kind="ghost", width=80, height=30).pack(side="left", padx=6)
+        button(tools, "Colar do Excel", lambda: self._paste(None, 0, 0), kind="ghost", icon="paste",
+               width=140, height=30).pack(side="left")
+        button(tools, "Limpar", self.clear_inputs, kind="ghost", icon="clear", width=96, height=30).pack(side="left", padx=6)
 
         grid = ctk.CTkScrollableFrame(c, fg_color="transparent", width=590, height=420)
         grid.pack(fill="both", expand=True, padx=8)
@@ -64,7 +72,7 @@ class SearchTab(ctk.CTkFrame):
             widgets.append(om)
             self.rows.append(widgets)
 
-        button(c, "Buscar itens", self._search, height=44, font=font(14, "bold")).pack(fill="x", padx=16, pady=14)
+        button(c, "Buscar itens", self._search, icon="search", height=44, font=font(14, "bold")).pack(fill="x", padx=16, pady=14)
         return c
 
     def _paste(self, event, start_row, start_col):
@@ -108,44 +116,73 @@ class SearchTab(ctk.CTkFrame):
         label(top, "Resultados", 16, "bold").pack(side="left")
         self.summary = muted(top, "", 12)
         self.summary.pack(side="left", padx=12)
-        self.add_btn = button(top, "Adicionar ao ticket", self._add_selected, kind="blue", width=200, state="disabled")
+        self.add_btn = button(top, "Adicionar ao ticket", self._add_selected, kind="blue", icon="add", width=220,
+                              state="disabled")
         self.add_btn.pack(side="right")
-        button(top, "Selecionar tudo", self._select_all, kind="ghost", width=130).pack(side="right", padx=8)
+        button(top, "Selecionar tudo", self._select_all, kind="ghost", icon="check", width=150).pack(side="right", padx=8)
 
         self.list = ctk.CTkScrollableFrame(f, fg_color="transparent")
         self.list.pack(fill="both", expand=True)
+        self.buf = Buffered(self.list, self.list)
         self._empty("Preencha as linhas ao lado e clique em Buscar itens.\n"
                     "Cada linha da busca vira um card com todas as posições do material.")
         return f
 
     def _empty(self, text):
-        clear(self.list)
-        box = card(self.list)
+        box = card(self.buf.begin())
         box.pack(fill="x", pady=40, padx=40)
-        label(box, "🔍", 30).pack(pady=(24, 4))
+        ctk.CTkLabel(box, text=ICONS["search"], font=icon_font(30), text_color=T["blue"]).pack(pady=(26, 8))
         muted(box, text, 12, justify="center").pack(pady=(0, 24))
+        self.buf.commit()
 
     def show_results(self, results):
         self.results = results
         self._render()
 
     def set_ticket_ids(self, ids):
-        self.in_ticket = set(ids)
-        if self.results:
-            self._render()
+        """Atualiza só as linhas que mudaram, sem redesenhar os resultados."""
+        new = set(ids)
+        added, removed = new - self.in_ticket, self.in_ticket - new
+        self.in_ticket = new
+        if removed & self.row_refs.keys():
+            self._render(keep_scroll=True)  # item saiu do ticket: redesenha para reabilitar a linha
+            return
+        for rid in added & self.row_refs.keys():
+            frame, cb = self.row_refs[rid]
+            var = self.vars.pop(rid, None)
+            if var is not None:
+                var.set(False)
+            cb.configure(state="disabled")
+            frame.configure(fg_color=T["blue_soft"])
+            badge(frame, "NO TICKET", bg=T["blue"], icon="check").grid(row=0, column=5, sticky="e", padx=8)
+        self._update_count()
 
-    def _render(self):
-        clear(self.list)
+    def _render(self, keep_scroll=False):
+        if self._render_job is not None:
+            self.after_cancel(self._render_job)
+            self._render_job = None
+        # Monta o resultado novo escondido; o antigo fica na tela até a troca (sem piscar).
+        target = self.buf.begin()
         self.vars = {}
+        self.row_refs = {}
         missing = sum(1 for r in self.results if not r.found)
         npos = sum(len(r.positions) for r in self.results)
         self.summary.configure(text=f"{len(self.results) - missing} encontrado(s) · {missing} não encontrado(s) · {npos} posição(ões)")
-        for res in self.results:
-            (self._card(res) if res.found else self._missing_card(res)).pack(fill="x", pady=6, padx=(0, 6))
+        self._render_chunk(target, list(self.results), keep_scroll)
+
+    def _render_chunk(self, target, pending, keep_scroll):
+        for res in pending[:CARDS_PER_TICK]:
+            (self._card(target, res) if res.found else self._missing_card(target, res)).pack(fill="x", pady=6, padx=(0, 6))
+        rest = pending[CARDS_PER_TICK:]
+        if rest:
+            self._render_job = self.after(1, self._render_chunk, target, rest, keep_scroll)
+            return
+        self._render_job = None
+        self.buf.commit(keep_scroll)
         self._update_count()
 
-    def _missing_card(self, res):
-        c = card(self.list, border_color=T["primary"])
+    def _missing_card(self, target, res):
+        c = card(target, border_color=T["primary"])
         row = ctk.CTkFrame(c, fg_color="transparent")
         row.pack(fill="x", padx=16, pady=14)
         badge(row, f"ITEM LINHA {res.index}", bg=T["primary"]).pack(side="left")
@@ -153,9 +190,9 @@ class SearchTab(ctk.CTkFrame):
         muted(row, "Não encontrado na LX02 com os filtros informados", 12).pack(side="left")
         return c
 
-    def _card(self, res):
+    def _card(self, target, res):
         first = res.positions[0]
-        c = card(self.list)
+        c = card(target)
         ctk.CTkFrame(c, fg_color=T["blue"], width=5, height=10, corner_radius=3).pack(side="left", fill="y", padx=(6, 0), pady=10)
         body = ctk.CTkFrame(c, fg_color="transparent")
         body.pack(side="left", fill="both", expand=True)
@@ -164,7 +201,7 @@ class SearchTab(ctk.CTkFrame):
         head.pack(fill="x", padx=12, pady=(12, 6))
         badge(head, f"ITEM LINHA {res.index}").pack(side="left")
         label(head, first.material, 16, "bold").pack(side="left", padx=(12, 8))
-        muted(head, first.descricao, 12).pack(side="left")
+        muted(head, short(first.descricao, 60), 12).pack(side="left")
 
         right = ctk.CTkFrame(head, fg_color="transparent")
         right.pack(side="right")
@@ -195,24 +232,27 @@ class SearchTab(ctk.CTkFrame):
                              fg_color=T["primary"], hover_color=T["primary_dark"], border_color="#B8C0CC",
                              command=self._update_count, state="disabled" if taken else "normal")
         cb.grid(row=0, column=0, padx=(10, 4), pady=8)
+        self.row_refs[p.row_id] = (row, cb)
         if not taken:
             self.vars[p.row_id] = var
         pos = ctk.CTkFrame(row, fg_color="transparent")
         pos.grid(row=0, column=1, sticky="w", padx=6, pady=4)
         muted(pos, "POSIÇÃO", 9, height=12).pack(anchor="w")
         label(pos, p.posicao, 15, "bold", height=22).pack(anchor="w")
-        muted(row, f"Tp {p.tipo_deposito}\n{p.centro}/{p.deposito}", 10, justify="left").grid(row=0, column=2, padx=8)
-        class_pill(row, p.classe).grid(row=0, column=3, padx=8)
+        muted(row, f"Tp {p.tipo_deposito}\n{p.centro}/{p.deposito}", 10, justify="left").grid(row=0, column=2, sticky="w", padx=8)
+        class_pill(row, p.classe).grid(row=0, column=3, sticky="w", padx=8)
         info = p.num_especial or "—"
         if p.lote:
             info += f"   ·   Lote {p.lote}"
-        label(row, info, 11, color=T["text"] if p.num_especial else T["muted"]).grid(row=0, column=4, sticky="w", padx=8)
+        label(row, short(info, 40), 11, color=T["text"] if p.num_especial else T["muted"]).grid(row=0, column=4, sticky="w", padx=8)
         row.grid_columnconfigure(5, weight=1)
+        for col, width in ROW_COLS.items():
+            row.grid_columnconfigure(col, minsize=width)
         if taken:
-            badge(row, "✓ NO TICKET", bg=T["blue"]).grid(row=0, column=5, sticky="e", padx=8)
+            badge(row, "NO TICKET", bg=T["blue"], icon="check").grid(row=0, column=5, sticky="e", padx=8)
         if p.data_entrada:
-            muted(row, p.data_entrada.strftime("Entrada %d/%m/%Y"), 10).grid(row=0, column=6, padx=8)
-        label(row, f"{fmt(p.disponivel)} {p.um}", 14, "bold", color=T["blue"]).grid(row=0, column=7, padx=(8, 14))
+            muted(row, p.data_entrada.strftime("Entrada %d/%m/%Y"), 10).grid(row=0, column=6, sticky="e", padx=8)
+        label(row, f"{fmt(p.disponivel)} {p.um}", 14, "bold", color=T["blue"], anchor="e").grid(row=0, column=7, sticky="e", padx=(8, 14))
 
     def _toggle(self, ids, value):
         for rid in ids:

@@ -29,18 +29,18 @@ class PdfService:
         path = Path(path)
         doc = SimpleDocTemplate(str(path), pagesize=landscape(A4), leftMargin=10 * mm,
                                 rightMargin=10 * mm, topMargin=10 * mm, bottomMargin=12 * mm,
-                                title=f"Ticket de coleta {ticket.numero}")
+                                title=f"Ticket de coleta - Protocolo {ticket.numero}")
         story = [self._title(ticket, doc.width), Spacer(1, 4 * mm),
                  self._header(ticket, doc.width), Spacer(1, 5 * mm),
                  self._items(items, doc.width), Spacer(1, 10 * mm),
-                 self._signatures(doc.width)]
+                 self._signature(ticket.header.executor, doc.width)]
         doc.build(story, onFirstPage=self._footer, onLaterPages=self._footer)
         return path
 
     @staticmethod
     def _title(ticket: Ticket, width: float) -> Table:
         t = Table([[Paragraph("TICKET DE COLETA / TRANSFERÊNCIA", TITLE),
-                    Paragraph(f"<b>Nº {ticket.numero}</b>",
+                    Paragraph(f"<b>PROTOCOLO Nº {ticket.numero}</b>",
                               ParagraphStyle("n", parent=TITLE, fontSize=11, alignment=2))]],
                   colWidths=[width * 0.7, width * 0.3], rowHeights=[12 * mm])
         t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), RED),
@@ -92,11 +92,14 @@ class PdfService:
         return t
 
     @staticmethod
-    def _signatures(width: float) -> Table:
-        line = "_" * 45
-        t = Table([[line, line], ["Executor (coleta)", "Recebedor / Lançamento no sistema"]],
-                  colWidths=[width / 2, width / 2])
-        t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("FONTSIZE", (0, 0), (-1, -1), 9)]))
+    def _signature(executor: str, width: float) -> Table:
+        """Somente a assinatura de quem executou a coleta."""
+        t = Table([["_" * 55], [executor], ["Executor (coleta) - assinatura"]], colWidths=[width * 0.5])
+        t.hAlign = "CENTER"
+        t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("FONTSIZE", (0, 0), (-1, -1), 9),
+                               ("FONTNAME", (0, 1), (0, 1), "Helvetica-Bold"),
+                               ("TEXTCOLOR", (0, 2), (0, 2), colors.grey),
+                               ("TOPPADDING", (0, 1), (-1, -1), 1)]))
         return t
 
     @staticmethod

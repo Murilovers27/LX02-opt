@@ -94,18 +94,27 @@ class AppController:
         except TicketError as exc:
             self.view.error(str(exc))
             return
+        ticket = self.tickets.ticket
+        novo = not ticket.numero
+        if novo:  # gera com o próximo número e só grava a sequência se o PDF sair
+            ticket.numero = self.tickets.protocols.peek()
         try:
-            out = self.pdf.export(self.tickets.ticket, self.tickets.route_items(), path)
+            out = self.pdf.export(ticket, self.tickets.route_items(), path)
         except PermissionError:
+            if novo:
+                ticket.numero = ""
             self.view.error("Não foi possível salvar o PDF. Ele está aberto em outro programa?")
             return
-        self.view.info_status(f"PDF gerado: {out}")
+        if novo:
+            self.tickets.protocols.commit(ticket.numero)
+        self._refresh_ticket()
+        self.view.info_status(f"PDF gerado (protocolo {ticket.numero}): {out}")
         if hasattr(os, "startfile"):
             os.startfile(Path(out))  # abre no leitor padrão do Windows
 
     def ticket_number(self) -> str:
-        return self.tickets.ticket.numero
+        return self.tickets.display_number()
 
     def _refresh_ticket(self) -> None:
         if self.view is not None:
-            self.view.show_ticket(self.tickets.ticket.numero, self.tickets.route_items())
+            self.view.show_ticket(self.tickets.display_number(), self.tickets.route_items())
