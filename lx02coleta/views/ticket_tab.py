@@ -1,156 +1,170 @@
-"""Página 3: ticket consolidado em cards, ordenado pela rota, com quantidade editável."""
+"""Página 3: ticket consolidado, ordenado pela rota, com quantidade editável."""
 from datetime import date, datetime
-from tkinter import filedialog, messagebox
 
-import customtkinter as ctk
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QBrush, QColor, QFont
+from PySide6.QtWidgets import (QAbstractItemView, QFileDialog, QGridLayout, QHBoxLayout, QHeaderView, QLineEdit,
+                               QMessageBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from lx02coleta.config import THEME as T
 from lx02coleta.models.entities import TicketHeader
-from lx02coleta.views.theme import (ICONS, Buffered, badge, button, card, class_pill, entry, fmt,
-                                    icon_font, label, muted, short)
+from lx02coleta.views.theme import button, card, fmt, label
 
-# Largura mínima das colunas do card: todas as linhas da rota ficam alinhadas.
-CARD_COLS = {1: 120, 2: 380, 3: 200, 4: 150, 5: 150}
+COLUMNS = ("#", "Posição", "Material", "Descrição", "Classe", "Nº especial / Lote", "Tp · Centro/Dep",
+           "Coletar", "Disponível", "")
+WIDTHS = {0: 38, 1: 100, 2: 125, 4: 85, 5: 160, 6: 115, 7: 80, 8: 90, 9: 44}
+DESCRIPTION, QTY, REMOVE = 3, 7, 9
 
 
-class TicketTab(ctk.CTkFrame):
-    def __init__(self, master, controller):
-        super().__init__(master, fg_color="transparent")
+class TicketTab(QWidget):
+    def __init__(self, controller):
+        super().__init__()
         self.controller = controller
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(12)
 
-        head = card(self)
-        head.pack(fill="x")
-        top = ctk.CTkFrame(head, fg_color="transparent")
-        top.pack(fill="x", padx=18, pady=(14, 6))
-        label(top, "Dados do ticket", 16, "bold").pack(side="left")
-        self.number = badge(top, "", bg=T["blue_soft"], fg=T["blue"], size=11)
-        self.number.pack(side="left", padx=12)
-        button(top, "Gerar PDF", self._export, icon="pdf", width=160, height=40).pack(side="right")
-        button(top, "Novo ticket", self._new, kind="ghost", icon="new", width=140, height=40).pack(side="right", padx=8)
+        head = card()
+        box = QVBoxLayout(head)
+        box.setContentsMargins(18, 14, 18, 16)
+        top = QHBoxLayout()
+        top.addWidget(label("Dados do ticket", "h2"))
+        self.number = label("", "badge")
+        top.addWidget(self.number)
+        top.addStretch(1)
+        top.addWidget(button("Novo ticket", self._new, kind="ghost", icon_name="new"))
+        top.addWidget(button("Gerar PDF", self._export, icon_name="pdf"))
+        box.addLayout(top)
 
-        fields = ctk.CTkFrame(head, fg_color="transparent")
-        fields.pack(fill="x", padx=18, pady=(0, 16))
-        self.dest = self._field(fields, 0, "PARA QUEM (TRANSFERÊNCIA)", "Ex.: OV 689942000020 / Projeto X", 340)
-        self.execu = self._field(fields, 1, "EXECUTOR", "Quem vai coletar", 240)
-        self.data = self._field(fields, 2, "DATA", "dd/mm/aaaa", 130)
-        self.data.insert(0, date.today().strftime("%d/%m/%Y"))
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(14)
+        self.dest = self._field(fields, 0, "PARA QUEM (TRANSFERÊNCIA)", "Ex.: OV 689942000020 / Projeto X", 3)
+        self.execu = self._field(fields, 1, "EXECUTOR", "Quem vai coletar", 2)
+        self.data = self._field(fields, 2, "DATA", "dd/mm/aaaa", 1)
+        self.data.setText(date.today().strftime("%d/%m/%Y"))
+        box.addLayout(fields)
+        root.addWidget(head)
 
-        bar = ctk.CTkFrame(self, fg_color="transparent")
-        bar.pack(fill="x", pady=(16, 6))
-        label(bar, "Rota de coleta", 16, "bold").pack(side="left")
-        self.count = muted(bar, "", 12)
-        self.count.pack(side="left", padx=12)
+        bar = QHBoxLayout()
+        bar.addWidget(label("Rota de coleta", "h2"))
+        self.count = label("", "muted", wrap=True)
+        bar.addWidget(self.count, 1)
+        root.addLayout(bar)
 
-        self.list = ctk.CTkScrollableFrame(self, fg_color="transparent")
-        self.list.pack(fill="both", expand=True)
-        self.buf = Buffered(self.list, self.list)
-        self._render_job = None
+        self.table = QTableWidget(0, len(COLUMNS))
+        self.table.setHorizontalHeaderLabels(COLUMNS)
+        self.table.verticalHeader().setVisible(False)
+        self.table.verticalHeader().setDefaultSectionSize(44)
+        self.table.setShowGrid(False)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        header = self.table.horizontalHeader()
+        header.setMinimumSectionSize(36)
+        for col, width in WIDTHS.items():
+            self.table.setColumnWidth(col, width)
+        header.setSectionResizeMode(DESCRIPTION, QHeaderView.ResizeMode.Stretch)
+        root.addWidget(self.table, 1)
 
     @staticmethod
-    def _field(master, col, title, placeholder, width):
-        muted(master, title, 10).grid(row=0, column=col, sticky="w", padx=(0, 16))
-        e = entry(master, placeholder, width=width, height=36)
-        e.grid(row=1, column=col, sticky="w", padx=(0, 16))
-        return e
+    def _field(grid, col, title, placeholder, stretch) -> QLineEdit:
+        grid.addWidget(label(title, "caption"), 0, col)
+        edit = QLineEdit()
+        edit.setPlaceholderText(placeholder)
+        grid.addWidget(edit, 1, col)
+        grid.setColumnStretch(col, stretch)
+        return edit
 
     def show_ticket(self, numero, items):
-        self.number.configure(text=f"  PROTOCOLO Nº {numero}  ")
-        self.count.configure(text=f"{len(items)} posição(ões) · ordenadas pelo caminho mais curto no depósito"
-                             if items else "")
-        if self._render_job is not None:
-            self.after_cancel(self._render_job)
-            self._render_job = None
-        # Monta a rota nova escondida e troca de uma vez, mantendo a rolagem (sem piscar).
-        target = self.buf.begin()
-        if not items:
-            box = card(target)
-            box.pack(fill="x", pady=40, padx=40)
-            ctk.CTkLabel(box, text=ICONS["receipt"], font=icon_font(30), text_color=T["blue"]).pack(pady=(26, 8))
-            muted(box, "Nenhum item no ticket ainda.\nSelecione posições na Busca e clique em Adicionar ao ticket.",
-                  12, justify="center").pack(pady=(0, 24))
-            self.buf.commit()
-            return
-        self._render_chunk(target, list(enumerate(items, start=1)))
+        self.number.setText(f"PROTOCOLO Nº {numero}")
+        self.count.setText(f"{len(items)} posição(ões) · ordenadas pelo caminho mais curto no depósito"
+                           if items else "Selecione posições na Busca e clique em Adicionar ao ticket.")
+        scroll = self.table.verticalScrollBar().value()
+        self.table.setUpdatesEnabled(False)
+        self.table.setRowCount(0)
+        self.table.setRowCount(len(items))
+        for row, it in enumerate(items):
+            self._fill_row(row, it)
+        self.table.setUpdatesEnabled(True)
+        self.table.verticalScrollBar().setValue(scroll)
 
-    def _render_chunk(self, target, pending, per_tick=8):
-        for seq, it in pending[:per_tick]:
-            self._item_card(target, seq, it)
-        rest = pending[per_tick:]
-        if rest:
-            self._render_job = self.after(1, self._render_chunk, target, rest)
-        else:
-            self._render_job = None
-            self.buf.commit(keep_scroll=True)
-
-    def _item_card(self, target, seq, it):
+    def _fill_row(self, row, it):
         p = it.position
-        c = card(target)
-        c.pack(fill="x", pady=4, padx=(0, 6))
-        c.grid_columnconfigure(3, weight=1)
-        for col, width in CARD_COLS.items():
-            c.grid_columnconfigure(col, minsize=width)
+        material = p.material + (f"  (linha {it.linha})" if it.linha else "")
+        info = (p.num_especial or "—") + (f" · Lote {p.lote}" if p.lote else "")
+        values = {0: str(row + 1), 1: p.posicao, 2: material, DESCRIPTION: p.descricao, 4: p.classe, 5: info,
+                  6: f"{p.tipo_deposito} · {p.centro}/{p.deposito}", 8: f"{fmt(p.disponivel)} {p.um}"}
+        bold = QFont(self.table.font())
+        bold.setBold(True)
+        for col, value in values.items():
+            cell = QTableWidgetItem(value)
+            cell.setToolTip(value)
+            if col in (0, 1, 2):
+                cell.setFont(bold)
+            if col == 0:
+                cell.setForeground(QBrush(QColor(T["primary"])))
+                cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            if col == 4:
+                bg, fg = T["class_colors"].get(p.classe, (T["grey"], T["muted"]))
+                cell.setBackground(QBrush(QColor(bg)))
+                cell.setForeground(QBrush(QColor(fg)))
+            self.table.setItem(row, col, cell)
 
-        ctk.CTkLabel(c, text=str(seq), width=36, height=36, corner_radius=18, fg_color=T["primary"],
-                     text_color="#FFFFFF", font=ctk.CTkFont(size=14, weight="bold")).grid(row=0, column=0, rowspan=2, padx=(14, 10), pady=12)
+        qty = QLineEdit(fmt(it.quantidade))
+        qty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        qty.editingFinished.connect(lambda rid=p.row_id, cur=it.quantidade, w=qty: self._commit(rid, cur, w))
+        self.table.setCellWidget(row, QTY, self._wrap(qty))
+        remove = button("", lambda rid=p.row_id: self._later(self.controller.remove_items, [rid]),
+                        kind="danger", icon_name="close")
+        remove.setToolTip("Remover do ticket")
+        self.table.setCellWidget(row, REMOVE, self._wrap(remove))
 
-        muted(c, "POSIÇÃO", 9, height=12).grid(row=0, column=1, sticky="sw", padx=6, pady=(10, 0))
-        label(c, p.posicao, 17, "bold").grid(row=1, column=1, sticky="nw", padx=6, pady=(0, 10))
+    @staticmethod
+    def _wrap(widget) -> QWidget:
+        holder = QWidget()
+        layout = QHBoxLayout(holder)
+        layout.setContentsMargins(4, 5, 4, 5)
+        layout.addWidget(widget)
+        return holder
 
-        mat = ctk.CTkFrame(c, fg_color="transparent")
-        mat.grid(row=0, column=2, rowspan=2, sticky="w", padx=14)
-        line = ctk.CTkFrame(mat, fg_color="transparent")
-        line.pack(anchor="w")
-        label(line, p.material, 14, "bold").pack(side="left")
-        if it.linha:
-            badge(line, f"LINHA {it.linha}", bg=T["blue_soft"], fg=T["blue"], size=9).pack(side="left", padx=8)
-        muted(mat, short(p.descricao, 48), 11).pack(anchor="w")
-
-        cls = ctk.CTkFrame(c, fg_color="transparent")
-        cls.grid(row=0, column=3, rowspan=2, sticky="w", padx=8)
-        class_pill(cls, p.classe).pack(anchor="w")
-        muted(cls, (p.num_especial or "—") + (f" · Lote {p.lote}" if p.lote else ""), 10).pack(anchor="w", pady=(2, 0))
-
-        muted(c, f"Tp {p.tipo_deposito} · {p.centro}/{p.deposito}", 10).grid(row=0, column=4, rowspan=2, sticky="w", padx=10)
-
-        qty = ctk.CTkFrame(c, fg_color="transparent")
-        qty.grid(row=0, column=5, rowspan=2, sticky="w", padx=10, pady=8)
-        muted(qty, "COLETAR", 9).pack(anchor="w")
-        line2 = ctk.CTkFrame(qty, fg_color="transparent")
-        line2.pack()
-        e = entry(line2, width=64, height=34, justify="center", border_color=T["blue"])
-        e.insert(0, fmt(it.quantidade))
-        e.pack(side="left")
-        label(line2, f" / {fmt(p.disponivel)} {p.um}", 11, color=T["muted"]).pack(side="left")
-        commit = lambda ev, rid=p.row_id, cur=it.quantidade, w=e: self._commit(rid, cur, w)
-        e.bind("<Return>", commit)
-        e.bind("<FocusOut>", commit)
-
-        button(c, "", lambda rid=p.row_id: self.controller.remove_items([rid]), kind="danger_ghost", icon="close",
-               width=36, height=36).grid(row=0, column=6, rowspan=2, padx=(4, 12))
+    @staticmethod
+    def _later(func, *args):
+        """Executa depois do evento atual: a ação reconstrói a tabela que contém quem a disparou."""
+        QTimer.singleShot(0, lambda: func(*args))
 
     def _commit(self, row_id, current, widget):
-        text = widget.get().strip().replace(",", ".")
+        if not widget.isModified():
+            return
+        widget.setModified(False)
         try:
-            value = float(text)
+            value = float(widget.text().strip().replace(",", "."))
         except ValueError:
-            widget.delete(0, "end")
-            widget.insert(0, fmt(current))
+            widget.setText(fmt(current))
             return
         if abs(value - current) > 1e-9:
-            self.controller.set_quantity(row_id, value)
+            self._later(self.controller.set_quantity, row_id, value)
 
     def _new(self):
-        if messagebox.askyesno("Novo ticket", "Descartar o ticket atual e começar outro?"):
+        box = QMessageBox(QMessageBox.Icon.Question, "Novo ticket",
+                          "Descartar o ticket atual e começar outro?", parent=self)
+        yes = box.addButton("Sim", QMessageBox.ButtonRole.YesRole)
+        box.addButton("Não", QMessageBox.ButtonRole.NoRole)
+        box.exec()
+        if box.clickedButton() is yes:
             self.controller.new_ticket()
 
-    def _export(self):
+    def header_data(self) -> TicketHeader | None:
         try:
-            d = datetime.strptime(self.data.get().strip(), "%d/%m/%Y").date()
+            day = datetime.strptime(self.data.text().strip(), "%d/%m/%Y").date()
         except ValueError:
-            messagebox.showerror("Data inválida", "Use o formato dd/mm/aaaa.")
+            return None
+        return TicketHeader(destinatario=self.dest.text().strip(), executor=self.execu.text().strip(), data=day)
+
+    def _export(self):
+        header = self.header_data()
+        if header is None:
+            QMessageBox.critical(self, "Data inválida", "Use o formato dd/mm/aaaa.")
             return
-        header = TicketHeader(destinatario=self.dest.get().strip(), executor=self.execu.get().strip(), data=d)
-        path = filedialog.asksaveasfilename(defaultextension=".pdf", filetypes=[("PDF", "*.pdf")],
-                                            initialfile=f"Ticket_{self.controller.ticket_number()}.pdf")
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Salvar ticket", f"Ticket_{self.controller.ticket_number()}.pdf", "PDF (*.pdf)")
         if path:
             self.controller.export_pdf(header, path)

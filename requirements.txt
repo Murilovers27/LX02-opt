@@ -2,4 +2,4 @@ pandas
 openpyxl
 reportlab
 pyinstaller
-customtkinter
+PySide6-Essentials==6.12.1

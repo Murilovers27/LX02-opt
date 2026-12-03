@@ -107,14 +107,6 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageColor.py',
    'PYMODULE'),
-  ('PIL.ImageDraw',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageDraw.py',
-   'PYMODULE'),
-  ('PIL.ImageDraw2',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageDraw2.py',
-   'PYMODULE'),
   ('PIL.ImageFile',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageFile.py',
@@ -122,10 +114,6 @@
   ('PIL.ImageFilter',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageFilter.py',
-   'PYMODULE'),
-  ('PIL.ImageFont',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageFont.py',
    'PYMODULE'),
   ('PIL.ImageMode',
    'C:\\Users\\muril\\Documents\\LX02 - '
@@ -139,10 +127,6 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImagePalette.py',
    'PYMODULE'),
-  ('PIL.ImagePath',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImagePath.py',
-   'PYMODULE'),
   ('PIL.ImageQt',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageQt.py',
@@ -154,10 +138,6 @@
   ('PIL.ImageShow',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageShow.py',
-   'PYMODULE'),
-  ('PIL.ImageText',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\ImageText.py',
    'PYMODULE'),
   ('PIL.ImageTk',
    'C:\\Users\\muril\\Documents\\LX02 - '
@@ -319,6 +299,10 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\PIL\\features.py',
    'PYMODULE'),
+  ('PySide6',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PySide6\\__init__.py',
+   'PYMODULE'),
   ('__future__', 'C:\\Python315\\Lib\\__future__.py', 'PYMODULE'),
   ('_aix_support', 'C:\\Python315\\Lib\\_aix_support.py', 'PYMODULE'),
   ('_ast_unparse', 'C:\\Python315\\Lib\\_ast_unparse.py', 'PYMODULE'),
@@ -330,6 +314,14 @@
   ('_py_warnings', 'C:\\Python315\\Lib\\_py_warnings.py', 'PYMODULE'),
   ('_pydatetime', 'C:\\Python315\\Lib\\_pydatetime.py', 'PYMODULE'),
   ('_pydecimal', 'C:\\Python315\\Lib\\_pydecimal.py', 'PYMODULE'),
+  ('_pyi_rth_utils',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PyInstaller\\fake-modules\\_pyi_rth_utils\\__init__.py',
+   'PYMODULE'),
+  ('_pyi_rth_utils.qt',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\PyInstaller\\fake-modules\\_pyi_rth_utils\\qt.py',
+   'PYMODULE'),
   ('_pyrepl', 'C:\\Python315\\Lib\\_pyrepl\\__init__.py', 'PYMODULE'),
   ('_pyrepl._module_completer',
    'C:\\Python315\\Lib\\_pyrepl\\_module_completer.py',
@@ -537,215 +529,9 @@
   ('copy', 'C:\\Python315\\Lib\\copy.py', 'PYMODULE'),
   ('csv', 'C:\\Python315\\Lib\\csv.py', 'PYMODULE'),
   ('ctypes', 'C:\\Python315\\Lib\\ctypes\\__init__.py', 'PYMODULE'),
-  ('ctypes._aix', 'C:\\Python315\\Lib\\ctypes\\_aix.py', 'PYMODULE'),
   ('ctypes._endian', 'C:\\Python315\\Lib\\ctypes\\_endian.py', 'PYMODULE'),
   ('ctypes._layout', 'C:\\Python315\\Lib\\ctypes\\_layout.py', 'PYMODULE'),
-  ('ctypes.macholib',
-   'C:\\Python315\\Lib\\ctypes\\macholib\\__init__.py',
-   'PYMODULE'),
-  ('ctypes.macholib.dyld',
-   'C:\\Python315\\Lib\\ctypes\\macholib\\dyld.py',
-   'PYMODULE'),
-  ('ctypes.macholib.dylib',
-   'C:\\Python315\\Lib\\ctypes\\macholib\\dylib.py',
-   'PYMODULE'),
-  ('ctypes.macholib.framework',
-   'C:\\Python315\\Lib\\ctypes\\macholib\\framework.py',
-   'PYMODULE'),
-  ('ctypes.util', 'C:\\Python315\\Lib\\ctypes\\util.py', 'PYMODULE'),
   ('ctypes.wintypes', 'C:\\Python315\\Lib\\ctypes\\wintypes.py', 'PYMODULE'),
-  ('customtkinter',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.ctk_input_dialog',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\ctk_input_dialog.py',
-   'PYMODULE'),
-  ('customtkinter.windows.ctk_tk',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\ctk_tk.py',
-   'PYMODULE'),
-  ('customtkinter.windows.ctk_toplevel',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\ctk_toplevel.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.appearance_mode',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\appearance_mode\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.appearance_mode.appearance_mode_base_class',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\appearance_mode\\appearance_mode_base_class.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.appearance_mode.appearance_mode_tracker',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\appearance_mode\\appearance_mode_tracker.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.core_rendering',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\core_rendering\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.core_rendering.ctk_canvas',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\core_rendering\\ctk_canvas.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.core_rendering.draw_engine',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\core_rendering\\draw_engine.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.core_widget_classes',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\core_widget_classes\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.core_widget_classes.ctk_base_class',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\core_widget_classes\\ctk_base_class.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.core_widget_classes.dropdown_menu',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\core_widget_classes\\dropdown_menu.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_button',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_button.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_checkbox',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_checkbox.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_combobox',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_combobox.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_entry',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_entry.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_frame',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_frame.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_label',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_label.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_optionmenu',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_optionmenu.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_progressbar',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_progressbar.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_radiobutton',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_radiobutton.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_scrollable_frame',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_scrollable_frame.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_scrollbar',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_scrollbar.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_segmented_button',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_segmented_button.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_slider',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_slider.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_switch',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_switch.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_tabview',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_tabview.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.ctk_textbox',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\ctk_textbox.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.font',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\font\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.font.ctk_font',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\font\\ctk_font.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.font.font_manager',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\font\\font_manager.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.image',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\image\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.image.ctk_image',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\image\\ctk_image.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.scaling',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\scaling\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.scaling.scaling_base_class',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\scaling\\scaling_base_class.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.scaling.scaling_tracker',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\scaling\\scaling_tracker.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.theme',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\theme\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.theme.theme_manager',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\theme\\theme_manager.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.utility',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\utility\\__init__.py',
-   'PYMODULE'),
-  ('customtkinter.windows.widgets.utility.utility_functions',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\customtkinter\\windows\\widgets\\utility\\utility_functions.py',
-   'PYMODULE'),
-  ('darkdetect',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\darkdetect\\__init__.py',
-   'PYMODULE'),
-  ('darkdetect._dummy',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\darkdetect\\_dummy.py',
-   'PYMODULE'),
-  ('darkdetect._linux_detect',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\darkdetect\\_linux_detect.py',
-   'PYMODULE'),
-  ('darkdetect._mac_detect',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\darkdetect\\_mac_detect.py',
-   'PYMODULE'),
-  ('darkdetect._windows_detect',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\darkdetect\\_windows_detect.py',
-   'PYMODULE'),
   ('dataclasses', 'C:\\Python315\\Lib\\dataclasses.py', 'PYMODULE'),
   ('datetime', 'C:\\Python315\\Lib\\datetime.py', 'PYMODULE'),
   ('dateutil',
@@ -2356,14 +2142,6 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\openpyxl\\xml\\functions.py',
    'PYMODULE'),
-  ('packaging',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\packaging\\__init__.py',
-   'PYMODULE'),
-  ('packaging.version',
-   'C:\\Users\\muril\\Documents\\LX02 - '
-   'ZOOMOUT\\.venv\\Lib\\site-packages\\packaging\\version.py',
-   'PYMODULE'),
   ('pandas',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\.venv\\Lib\\site-packages\\pandas\\__init__.py',
@@ -3900,6 +3678,10 @@
   ('runpy', 'C:\\Python315\\Lib\\runpy.py', 'PYMODULE'),
   ('secrets', 'C:\\Python315\\Lib\\secrets.py', 'PYMODULE'),
   ('selectors', 'C:\\Python315\\Lib\\selectors.py', 'PYMODULE'),
+  ('shiboken6',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\.venv\\Lib\\site-packages\\shiboken6\\__init__.py',
+   'PYMODULE'),
   ('shlex', 'C:\\Python315\\Lib\\shlex.py', 'PYMODULE'),
   ('shutil', 'C:\\Python315\\Lib\\shutil.py', 'PYMODULE'),
   ('signal', 'C:\\Python315\\Lib\\signal.py', 'PYMODULE'),
@@ -3923,25 +3705,6 @@
   ('tempfile', 'C:\\Python315\\Lib\\tempfile.py', 'PYMODULE'),
   ('textwrap', 'C:\\Python315\\Lib\\textwrap.py', 'PYMODULE'),
   ('threading', 'C:\\Python315\\Lib\\threading.py', 'PYMODULE'),
-  ('tkinter', 'C:\\Python315\\Lib\\tkinter\\__init__.py', 'PYMODULE'),
-  ('tkinter.commondialog',
-   'C:\\Python315\\Lib\\tkinter\\commondialog.py',
-   'PYMODULE'),
-  ('tkinter.constants',
-   'C:\\Python315\\Lib\\tkinter\\constants.py',
-   'PYMODULE'),
-  ('tkinter.dialog', 'C:\\Python315\\Lib\\tkinter\\dialog.py', 'PYMODULE'),
-  ('tkinter.filedialog',
-   'C:\\Python315\\Lib\\tkinter\\filedialog.py',
-   'PYMODULE'),
-  ('tkinter.font', 'C:\\Python315\\Lib\\tkinter\\font.py', 'PYMODULE'),
-  ('tkinter.messagebox',
-   'C:\\Python315\\Lib\\tkinter\\messagebox.py',
-   'PYMODULE'),
-  ('tkinter.simpledialog',
-   'C:\\Python315\\Lib\\tkinter\\simpledialog.py',
-   'PYMODULE'),
-  ('tkinter.ttk', 'C:\\Python315\\Lib\\tkinter\\ttk.py', 'PYMODULE'),
   ('token', 'C:\\Python315\\Lib\\token.py', 'PYMODULE'),
   ('tokenize', 'C:\\Python315\\Lib\\tokenize.py', 'PYMODULE'),
   ('tracemalloc', 'C:\\Python315\\Lib\\tracemalloc.py', 'PYMODULE'),

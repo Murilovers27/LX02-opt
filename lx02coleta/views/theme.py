@@ -1,119 +1,83 @@
-"""Componentes visuais reutilizáveis (customtkinter): fontes, cards, etiquetas e botões."""
+"""Componentes visuais reutilizáveis (PySide6): folha de estilo, rótulos, cards, botões e ícones."""
 from __future__ import annotations
 
 from functools import lru_cache
 
-import customtkinter as ctk
-from PIL import Image, ImageDraw, ImageFont
+from PySide6.QtCore import QRect, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
+from PySide6.QtWidgets import QFrame, QLabel, QLayout, QPushButton, QWidget
 
 from lx02coleta.config import THEME as T
 
-
-def setup() -> None:
-    ctk.set_appearance_mode("light")
-    ctk.set_default_color_theme("blue")
-
-
-@lru_cache(maxsize=None)
-def font(size: int = 12, weight: str = "normal") -> ctk.CTkFont:
-    return ctk.CTkFont(family=T["font"], size=size, weight=weight)
-
-
-def fmt(q: float) -> str:
-    return f"{q:g}".replace(".", ",")
-
-
-def card(master, **kw) -> ctk.CTkFrame:
-    opts = dict(fg_color=T["card"], corner_radius=12, border_width=1, border_color=T["border"])
-    opts.update(kw)
-    return ctk.CTkFrame(master, **opts)
-
-
-def label(master, text="", size=12, weight="normal", color=None, **kw) -> ctk.CTkLabel:
-    return ctk.CTkLabel(master, text=text, font=font(size, weight), text_color=color or T["text"], **kw)
-
-
-def muted(master, text="", size=11, **kw) -> ctk.CTkLabel:
-    return label(master, text, size=size, color=T["muted"], **kw)
-
-
-def badge(master, text, bg=None, fg="#FFFFFF", size=10, icon=None) -> ctk.CTkLabel:
-    img = icon_image(icon, size + 2, fg) if icon else None
-    return ctk.CTkLabel(master, text=f" {text}  " if img else f"  {text}  ", fg_color=bg or T["blue"],
-                        text_color=fg, corner_radius=6, font=font(size, "bold"), height=22,
-                        image=img, compound="left")
-
-
-def class_pill(master, classe: str) -> ctk.CTkLabel:
-    bg, fg = T["class_colors"].get(classe, (T["grey"], T["muted"]))
-    return ctk.CTkLabel(master, text=f"  {classe}  ", fg_color=bg, text_color=fg,
-                        corner_radius=11, font=font(10, "bold"), height=22)
-
-
-def button(master, text, command, kind="primary", icon=None, icon_side="left", **kw) -> ctk.CTkButton:
-    styles = {
-        "primary": dict(fg_color=T["primary"], hover_color=T["primary_dark"], text_color="#FFFFFF"),
-        "blue": dict(fg_color=T["blue"], hover_color=T["blue_dark"], text_color="#FFFFFF"),
-        "ghost": dict(fg_color=T["card"], hover_color=T["blue_soft"], text_color=T["blue"],
-                      border_width=1, border_color=T["border"]),
-        "danger_ghost": dict(fg_color="transparent", hover_color="#FDECEA", text_color=T["primary"]),
-    }
-    opts = dict(height=36, corner_radius=8, font=font(12, "bold"))
-    opts.update(styles[kind])
-    opts.update(kw)
-    if icon:
-        opts.update(image=icon_image(icon, 15, opts["text_color"]), compound=icon_side)
-        text = f" {text}" if icon_side == "left" and text else (f"{text} " if text else "")
-    return ctk.CTkButton(master, text=text, command=command, **opts)
-
-
-def entry(master, placeholder="", width=120, **kw) -> ctk.CTkEntry:
-    opts = dict(height=32, corner_radius=6, border_width=1, border_color=T["border"],
-                fg_color=T["card"], text_color=T["text"], font=font(12))
-    opts.update(kw)
-    return ctk.CTkEntry(master, placeholder_text=placeholder, width=width, **opts)
-
-
-def stat_tile(master, title: str, value: str, color: str) -> ctk.CTkFrame:
-    tile = card(master)
-    ctk.CTkFrame(tile, fg_color=color, height=4, corner_radius=2).pack(fill="x", padx=14, pady=(12, 0))
-    label(tile, value, 26, "bold", color=color).pack(anchor="w", padx=14, pady=(6, 0))
-    muted(tile, title).pack(anchor="w", padx=14, pady=(0, 12))
-    return tile
-
-
-def clear(frame) -> None:
-    for child in frame.winfo_children():
-        child.destroy()
-
-
-# Ícones da fonte nativa do Windows (Segoe MDL2 Assets): nítidos e alinhados, ao contrário dos emojis.
+# Ícones da fonte nativa do Windows (Segoe MDL2 Assets).
 ICON_FONT = "Segoe MDL2 Assets"
 ICONS = {"search": "", "upload": "", "receipt": "", "close": "",
          "check": "", "arrow": "", "paste": "", "clear": "",
          "pdf": "", "add": "", "new": ""}
 
+ICON_COLORS = {"primary": "#FFFFFF", "blue": "#FFFFFF", "ghost": T["blue"], "danger": T["primary"]}
 
-@lru_cache(maxsize=None)
-def icon_font(size: int = 14) -> ctk.CTkFont:
-    return ctk.CTkFont(family=ICON_FONT, size=size)
+STYLE = f"""
+QWidget {{ font-family: "{T['font']}"; font-size: 13px; color: {T['text']}; }}
+QMainWindow, QWidget#page, QDialog, QMessageBox {{ background: {T['bg']}; }}
+QToolTip {{ background: {T['card']}; border: 1px solid {T['border']}; }}
+
+QFrame#card {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: 12px; }}
+QFrame#accent {{ background: {T['primary']}; border-radius: 2px; }}
+
+QFrame#sidebar {{ background: {T['blue']}; }}
+QFrame#sidebar QLabel {{ background: transparent; color: #C9D6E8; }}
+QFrame#sidebar QLabel#brand {{ color: #FFFFFF; font-size: 32px; font-weight: 700; }}
+QPushButton#nav {{ background: transparent; color: #FFFFFF; border: none; border-radius: 10px;
+    text-align: left; padding: 12px 14px; font-size: 14px; font-weight: 600; }}
+QPushButton#nav:hover {{ background: {T['blue_dark']}; }}
+QPushButton#nav:checked {{ background: #FFFFFF; color: {T['blue']}; }}
+
+QLabel#h1 {{ font-size: 24px; font-weight: 700; }}
+QLabel#h2 {{ font-size: 16px; font-weight: 700; }}
+QLabel#muted {{ color: {T['muted']}; font-size: 12px; }}
+QLabel#caption {{ color: {T['muted']}; font-size: 11px; font-weight: 600; }}
+QLabel#ok {{ color: #1E7B3A; font-size: 12px; }}
+QLabel#badge {{ background: {T['blue_soft']}; color: {T['blue']}; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; font-weight: 700; }}
+
+QPushButton {{ border-radius: 8px; padding: 8px 16px; font-weight: 600; }}
+QPushButton[kind="primary"] {{ background: {T['primary']}; color: #FFFFFF; border: none; }}
+QPushButton[kind="primary"]:hover {{ background: {T['primary_dark']}; }}
+QPushButton[kind="blue"] {{ background: {T['blue']}; color: #FFFFFF; border: none; }}
+QPushButton[kind="blue"]:hover {{ background: {T['blue_dark']}; }}
+QPushButton[kind="ghost"] {{ background: {T['card']}; color: {T['blue']}; border: 1px solid {T['border']}; }}
+QPushButton[kind="ghost"]:hover {{ background: {T['blue_soft']}; }}
+QPushButton[kind="danger"] {{ background: transparent; border: none; padding: 4px; }}
+QPushButton[kind="danger"]:hover {{ background: #FDECEA; }}
+QPushButton[kind="blue"]:disabled {{ background: #C5CDD9; color: #FFFFFF; }}
+
+QLineEdit, QComboBox {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: 6px;
+    padding: 5px 8px; }}
+QLineEdit:focus, QComboBox:focus {{ border: 1px solid {T['blue']}; }}
+QComboBox::drop-down {{ border: none; width: 18px; }}
+QComboBox QAbstractItemView {{ background: {T['card']}; selection-background-color: {T['blue_soft']};
+    selection-color: {T['text']}; }}
+
+QScrollArea {{ background: transparent; border: none; }}
+QWidget#grid {{ background: {T['card']}; }}
+QWidget#grid QLineEdit, QWidget#grid QComboBox {{ padding: 4px 5px; }}
+QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 0; }}
+QScrollBar::handle {{ background: #C5CDD9; border-radius: 4px; min-height: 30px; min-width: 30px; margin: 1px; }}
+QScrollBar::handle:hover {{ background: #9AA5B4; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
+QTreeWidget, QTableWidget {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: 8px;
+    selection-background-color: {T['blue_soft']}; selection-color: {T['text']}; outline: none; }}
+QHeaderView::section {{ background: {T['row']}; color: {T['muted']}; border: none;
+    border-bottom: 1px solid {T['border']}; padding: 8px; font-size: 11px; font-weight: 700; }}
+QSplitter::handle {{ background: transparent; }}
+"""
 
 
-def icon(master, name: str, size=14, color=None, **kw) -> ctk.CTkLabel:
-    return ctk.CTkLabel(master, text=ICONS[name], font=icon_font(size), text_color=color or T["text"], **kw)
-
-
-@lru_cache(maxsize=None)
-def icon_image(name: str, size: int = 16, color: str = "#FFFFFF"):
-    """Ícone da Segoe MDL2 desenhado como imagem: pode ser usado junto com texto em botões."""
-    px = size * 3  # desenha maior e reduz: bordas suaves
-    try:
-        fnt = ImageFont.truetype("segmdl2.ttf", int(px * 0.78))
-    except OSError:
-        return None
-    img = Image.new("RGBA", (px, px), (0, 0, 0, 0))
-    ImageDraw.Draw(img).text((px / 2, px / 2), ICONS[name], font=fnt, fill=color, anchor="mm")
-    return ctk.CTkImage(light_image=img, dark_image=img, size=(size, size))
+def fmt(q: float) -> str:
+    return f"{q:g}".replace(".", ",")
 
 
 def num(n: int) -> str:
@@ -125,33 +89,60 @@ def short(text: str, n: int) -> str:
     return text if len(text) <= n else text[: n - 1].rstrip() + "…"
 
 
-class Buffered:
-    """Redesenha uma lista sem piscar: monta o conteúdo novo escondido e só troca quando pronto.
+def label(text: str = "", kind: str = "", wrap: bool = False) -> QLabel:
+    w = QLabel(text)
+    if kind:
+        w.setObjectName(kind)
+    w.setWordWrap(wrap)
+    return w
 
-    O conteúdo antigo continua na tela enquanto o novo é montado; a troca acontece de uma vez.
-    """
 
-    def __init__(self, parent, scroll_frame=None):
-        self.parent = parent
-        self.scroll = scroll_frame
-        self.current = None
-        self.pending = None
+def card() -> QFrame:
+    w = QFrame()
+    w.setObjectName("card")
+    return w
 
-    def begin(self) -> ctk.CTkFrame:
-        if self.pending is not None:
-            self.pending.destroy()
-        self.pending = ctk.CTkFrame(self.parent, fg_color="transparent")
-        return self.pending
 
-    def commit(self, keep_scroll=False) -> None:
-        if self.pending is None:
-            return
-        canvas = getattr(self.scroll, "_parent_canvas", None)
-        pos = canvas.yview()[0] if canvas is not None and keep_scroll else 0.0
-        self.pending.pack(fill="x")
-        if self.current is not None:
-            self.current.destroy()
-        self.current, self.pending = self.pending, None
-        if canvas is not None:
-            canvas.update_idletasks()
-            canvas.yview_moveto(pos)
+def accent(width: int) -> QFrame:
+    w = QFrame()
+    w.setObjectName("accent")
+    w.setFixedSize(width, 4)
+    return w
+
+
+@lru_cache(maxsize=None)
+def icon(name: str, color: str = "#FFFFFF") -> QIcon:
+    """Desenha o glifo da Segoe MDL2 como ícone (gerado em alta resolução: nítido em qualquer zoom)."""
+    pix = QPixmap(64, 64)
+    pix.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pix)
+    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    font = QFont(ICON_FONT)
+    font.setPixelSize(52)
+    painter.setFont(font)
+    painter.setPen(QColor(color))
+    painter.drawText(QRect(0, 0, 64, 64), Qt.AlignmentFlag.AlignCenter, ICONS[name])
+    painter.end()
+    return QIcon(pix)
+
+
+def button(text: str, slot=None, kind: str = "primary", icon_name: str | None = None) -> QPushButton:
+    b = QPushButton(text)
+    b.setProperty("kind", kind)
+    b.setCursor(Qt.CursorShape.PointingHandCursor)
+    b.setAutoDefault(False)
+    if icon_name:
+        b.setIcon(icon(icon_name, ICON_COLORS[kind]))
+        b.setIconSize(QSize(15, 15))
+    if slot is not None:
+        b.clicked.connect(lambda _checked=False: slot())
+    return b
+
+
+def clear_layout(layout: QLayout) -> None:
+    while layout.count():
+        item = layout.takeAt(0)
+        widget: QWidget | None = item.widget()
+        if widget is not None:
+            widget.hide()
+            widget.deleteLater()
