@@ -765,6 +765,14 @@
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\lx02coleta\\services\\__init__.py',
    'PYMODULE'),
+  ('lx02coleta.services.consolidation_service',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\lx02coleta\\services\\consolidation_service.py',
+   'PYMODULE'),
+  ('lx02coleta.services.dashboard_service',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\lx02coleta\\services\\dashboard_service.py',
+   'PYMODULE'),
   ('lx02coleta.services.lx02_service',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\lx02coleta\\services\\lx02_service.py',
@@ -796,6 +804,14 @@
   ('lx02coleta.views',
    'C:\\Users\\muril\\Documents\\LX02 - '
    'ZOOMOUT\\lx02coleta\\views\\__init__.py',
+   'PYMODULE'),
+  ('lx02coleta.views.consolidation_tab',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\lx02coleta\\views\\consolidation_tab.py',
+   'PYMODULE'),
+  ('lx02coleta.views.dashboard_tab',
+   'C:\\Users\\muril\\Documents\\LX02 - '
+   'ZOOMOUT\\lx02coleta\\views\\dashboard_tab.py',
    'PYMODULE'),
   ('lx02coleta.views.load_tab',
    'C:\\Users\\muril\\Documents\\LX02 - '

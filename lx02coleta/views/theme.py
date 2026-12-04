@@ -13,7 +13,9 @@ from lx02coleta.config import THEME as T
 ICON_FONT = "Segoe MDL2 Assets"
 ICONS = {"search": "", "upload": "", "receipt": "", "close": "",
          "check": "", "arrow": "", "paste": "", "clear": "",
-         "pdf": "", "add": "", "new": ""}
+         "pdf": "", "add": "", "new": "", "merge": ""}
+
+ICONS["dashboard"] = ""
 
 ICON_COLORS = {"primary": "#FFFFFF", "blue": "#FFFFFF", "ghost": T["blue"], "danger": T["primary"]}
 
@@ -55,6 +57,7 @@ QPushButton[kind="blue"]:disabled {{ background: #C5CDD9; color: #FFFFFF; }}
 QLineEdit, QComboBox {{ background: {T['card']}; border: 1px solid {T['border']}; border-radius: 6px;
     padding: 5px 8px; }}
 QLineEdit:focus, QComboBox:focus {{ border: 1px solid {T['blue']}; }}
+QSpinBox {{ min-height: 28px; }}
 QComboBox::drop-down {{ border: none; width: 18px; }}
 QComboBox QAbstractItemView {{ background: {T['card']}; selection-background-color: {T['blue_soft']};
     selection-color: {T['text']}; }}
@@ -77,7 +80,8 @@ QSplitter::handle {{ background: transparent; }}
 
 
 def fmt(q: float) -> str:
-    return f"{q:g}".replace(".", ",")
+    text = f"{q:.3f}".rstrip("0").rstrip(".")  # sem notação científica em totais grandes
+    return text.replace(".", ",")
 
 
 def num(n: int) -> str:

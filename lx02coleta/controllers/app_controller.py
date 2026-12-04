@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 
 from lx02coleta.models.entities import SearchCriteria, StockPosition, TicketHeader
+from lx02coleta.services.consolidation_service import ConsolidationService, MaterialSpread, ScanOptions
+from lx02coleta.services.dashboard_service import DashboardService
 from lx02coleta.services.lx02_service import LX02LoadError, LX02Service
 from lx02coleta.services.pdf_service import PdfService
 from lx02coleta.services.search_service import SearchService
@@ -20,6 +22,9 @@ class AppController:
         self.search_service = SearchService(self.lx02)
         self.tickets = TicketService()
         self.pdf = PdfService()
+        self.consolidation = ConsolidationService(self.lx02)
+        self.dashboard = DashboardService(self.consolidation)
+        self._spreads: list[MaterialSpread] = []
         self.view = None  # injetada por bind_view
         self._last_positions: dict[int, StockPosition] = {}
         self._row_line: dict[int, int] = {}
@@ -54,6 +59,33 @@ class AppController:
         self._last_positions = {p.row_id: p for r in results for p in r.positions}
         self._row_line = {p.row_id: r.index for r in results for p in r.positions}
         self.view.show_search_results(results)
+
+    # ---------- consolidação ----------
+    def consolidation_filters(self) -> tuple[list[str], list[str]]:
+        return self.consolidation.filter_values()
+
+    def load_dashboard(self, deposito: str, tipo_deposito: str) -> None:
+        self.view.show_dashboard(self.dashboard.build(deposito, tipo_deposito))
+
+    def scan_positions(self, options: ScanOptions) -> None:
+        if not self.lx02.loaded:
+            self.view.error("Carregue uma planilha LX02 primeiro.")
+            return
+        self._spreads = self.consolidation.scan(options)
+        self.view.show_consolidation(self._spreads)
+
+    def export_consolidation(self, path: str) -> None:
+        if not self._spreads:
+            self.view.error("Não há materiais na lista para exportar.")
+            return
+        try:
+            out = self.consolidation.export(self._spreads, path)
+        except PermissionError:
+            self.view.error("Não foi possível salvar a planilha. Ela está aberta em outro programa?")
+            return
+        self.view.info_status(f"Mapa de consolidação salvo: {out}")
+        if hasattr(os, "startfile"):
+            os.startfile(Path(out))
 
     # ---------- ticket ----------
     def add_to_ticket(self, row_ids: list[int]) -> None:

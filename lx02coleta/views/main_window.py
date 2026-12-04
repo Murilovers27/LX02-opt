@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, 
 
 from lx02coleta.config import APP_NAME, APP_VERSION
 from lx02coleta.config import THEME as T
+from lx02coleta.views.consolidation_tab import ConsolidationTab
+from lx02coleta.views.dashboard_tab import DashboardTab
 from lx02coleta.views.load_tab import LoadTab
 from lx02coleta.views.search_tab import SearchTab
 from lx02coleta.views.theme import accent, icon, label, num, short
@@ -13,9 +15,14 @@ from lx02coleta.views.ticket_tab import TicketTab
 
 PAGES = {
     "base": ("upload", "Base LX02", "Carregar base", "Selecione a exportação LX02 mais recente do SAP"),
+    "dashboard": ("dashboard", "Dashboard", "Visão geral do estoque",
+                  "Quanto o estoque está espalhado e por onde começar"),
     "busca": ("search", "Busca de itens", "Buscar itens", "Informe até 20 linhas e escolha as posições de coleta"),
     "ticket": ("receipt", "Ticket", "Ticket de coleta", "Confira a rota, ajuste quantidades e gere o PDF"),
+    "consolidar": ("merge", "Consolidação", "Juntar posições",
+                   "Materiais espalhados pelo estoque: por onde começar e o que mover"),
 }
+NEEDS_BASE = ("dashboard", "busca", "consolidar")
 SIDEBAR_WIDTH = 210
 
 
@@ -45,7 +52,10 @@ class MainWindow(QMainWindow):
         self.load_tab = LoadTab(controller, on_continue=lambda: self.show_page("busca"))
         self.search_tab = SearchTab(controller)
         self.ticket_tab = TicketTab(controller)
-        self.pages = {"base": self.load_tab, "busca": self.search_tab, "ticket": self.ticket_tab}
+        self.consolidation_tab = ConsolidationTab(controller)
+        self.dashboard_tab = DashboardTab(controller, on_open_material=self.open_consolidation)
+        self.pages = {"base": self.load_tab, "dashboard": self.dashboard_tab, "busca": self.search_tab,
+                      "ticket": self.ticket_tab, "consolidar": self.consolidation_tab}
         self.stack = QStackedWidget()
         for page in self.pages.values():
             self.stack.addWidget(page)
@@ -99,7 +109,7 @@ class MainWindow(QMainWindow):
         return side
 
     def show_page(self, key):
-        if key == "busca" and not self.controller.lx02.loaded:
+        if key in NEEDS_BASE and not self.controller.lx02.loaded:
             self._mark_nav(self.current)
             self.error("Carregue uma planilha LX02 primeiro.")
             return
@@ -134,6 +144,20 @@ class MainWindow(QMainWindow):
         self.base_info.setText(f"● Base carregada\n{short(summary['arquivo'], 26)}\n"
                                f"{num(summary['linhas'])} posições")
         self.status.setText(f"Base carregada: {summary['arquivo']} ({summary['linhas']} linhas).")
+        filters = self.controller.consolidation_filters()
+        self.consolidation_tab.reset(*filters)  # varredura automática
+        self.dashboard_tab.reset(*filters)
+
+    def show_dashboard(self, data):
+        self.dashboard_tab.show_dashboard(data)
+
+    def open_consolidation(self, spread):
+        """Abre a consolidação já mostrando o material escolhido no dashboard."""
+        self.consolidation_tab.focus_material(spread.material, f"{spread.centro}/{spread.deposito}")
+        self.show_page("consolidar")
+
+    def show_consolidation(self, spreads):
+        self.consolidation_tab.show_spreads(spreads)
 
     def show_search_results(self, results):
         self.search_tab.show_results(results)

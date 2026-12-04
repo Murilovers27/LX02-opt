@@ -87,6 +87,26 @@ class ViewsTest(unittest.TestCase):
         self.assertEqual(self.controller.tickets.route_items()[0].quantidade, 1)
         self.assertEqual(self.errors, [])
 
+    def test_loading_base_scans_spread_materials(self):
+        self.controller.load_file(str(make_file(self.folder)))
+        self.window.show_page("consolidar")
+        tab = self.window.consolidation_tab
+        self.assertEqual(self.window.current, "consolidar")
+        self.assertEqual(tab.tree.topLevelItemCount(), 1)
+        self.assertEqual(tab.tree.topLevelItem(0).text(1), "em 3 posições")
+        tab.separate.setChecked(True)
+        self.assertEqual(tab.tree.topLevelItemCount(), 0)
+
+    def test_dashboard_fills_and_opens_material(self):
+        self.controller.load_file(str(make_file(self.folder)))
+        self.window.show_page("dashboard")
+        dashboard = self.window.dashboard_tab
+        self.assertEqual(len(dashboard.top.rows), 1)
+        dashboard.on_open_material(dashboard.top.rows[0][3])
+        self.assertEqual(self.window.current, "consolidar")
+        self.assertEqual(self.window.consolidation_tab.material.text(), "1000")
+        self.assertEqual(self.window.consolidation_tab.tree.topLevelItemCount(), 1)
+
     def test_export_generates_pdf(self):
         self.add_all()
         self.ticket.dest.setText("Projeto X")
